@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>测试瓦片生成器</title>
+</head>
+<body>
+    <canvas id="tileCanvas" width="256" height="256"></canvas>
+    <script>
+        const canvas = document.getElementById('tileCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        // 模拟街道网格
+        ctx.fillStyle = '#f8f9fa';
+        ctx.fillRect(0, 0, 256, 256);
+        
+        // 道路
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 6;
+        for (let i = 0; i <= 256; i += 80) {
+            ctx.beginPath();
+            ctx.moveTo(i, 0);
+            ctx.lineTo(i, 256);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(0, i);
+            ctx.lineTo(256, i);
+            ctx.stroke();
+        }
+        
+        // 建筑区块
+        ctx.fillStyle = '#e0e0e0';
+        for (let bx = 10; bx < 246; bx += 18) {
+            for (let by = 10; by < 246; by += 18) {
+                if ((bx + by) % 3 !== 0) {
+                    ctx.fillRect(bx, by, 12, 12);
+                }
+            }
+        }
+        
+        // 河流
+        ctx.strokeStyle = '#a8dadc';
+        ctx.lineWidth = 15;
+        ctx.beginPath();
+        ctx.moveTo(0, 120);
+        for (let x = 0; x <= 256; x += 20) {
+            const y = 120 + Math.sin(x * 0.05) * 20;
+            ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        
+        // 街道名称
+        ctx.font = 'bold 11px Arial';
+        ctx.fillStyle = '#666';
+        ctx.fillText('人民路', 15, 45);
+        ctx.save();
+        ctx.translate(140, 128);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillText('解放大道', 0, 0);
+        ctx.restore();
+        
+        // 输出 Base64 PNG
+        console.log(canvas.toDataURL('image/png'));
+        
+        // 下载瓦片图片
+        const link = document.createElement('a');
+        link.download = 'tile_sample.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+    </script>
+</body>
+</html>
