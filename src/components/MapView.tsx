@@ -5,7 +5,7 @@ import { createHouseIcon } from '../layers/OfflineTileLayer';
 import './MapView.css';
 
 // 配置：是否使用真实的本地瓦片数据（默认 false = 使用 Canvas 模拟）
-const USE_REAL_TILES = false;
+const USE_REAL_TILES = true;
 const TILES_ROOT_PATH = '/tiles';
 
 // 房屋标注组件

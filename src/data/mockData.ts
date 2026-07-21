@@ -1,128 +1,128 @@
 import { HouseInfo } from '../types';
 
-// Mock 房屋数据 - 在地图上随机分布的 15 个房屋点位
+// Mock 房屋数据 - 在安龙村区域内的分布（成都市郫都区团结镇）
 export const houseData: HouseInfo[] = [
   {
-    id: 'H001',
-    ownerName: '张伟',
-    population: 3,
-    annualIncome: 280000,
-    address: '幸福路 88 号 1-101',
-    coordinates: [30.5728 + 0.005, 104.0668 + 0.003]
-  },
-  {
-    id: 'H002',
-    ownerName: '李娜',
+    id: 'AL001',
+    ownerName: '张建国',
     population: 4,
-    annualIncome: 350000,
-    address: '幸福路 88 号 1-102',
-    coordinates: [30.5728 + 0.005, 104.0668 + 0.005]
+    annualIncome: 280000,
+    address: '安龙村一组 15 号',
+    coordinates: [30.7369 + 0.001, 104.0350 + 0.0005]
   },
   {
-    id: 'H003',
-    ownerName: '王强',
+    id: 'AL002',
+    ownerName: '李秀英',
+    population: 3,
+    annualIncome: 350000,
+    address: '安龙村一组 18 号',
+    coordinates: [30.7369 + 0.001, 104.0350 + 0.0008]
+  },
+  {
+    id: 'AL003',
+    ownerName: '王明华',
     population: 2,
     annualIncome: 420000,
-    address: '幸福路 90 号 2-101',
-    coordinates: [30.5728 + 0.007, 104.0668 + 0.003]
+    address: '安龙村二组 22 号',
+    coordinates: [30.7369 + 0.0015, 104.0350 + 0.0005]
   },
   {
-    id: 'H004',
-    ownerName: '赵敏',
-    population: 3,
-    annualIncome: 310000,
-    address: '幸福路 90 号 2-102',
-    coordinates: [30.5728 + 0.007, 104.0668 + 0.005]
-  },
-  {
-    id: 'H005',
-    ownerName: '刘洋',
+    id: 'AL004',
+    ownerName: '刘淑芬',
     population: 5,
-    annualIncome: 260000,
-    address: '幸福路 92 号 3-101',
-    coordinates: [30.5728 + 0.005, 104.0668 + 0.007]
+    annualIncome: 310000,
+    address: '安龙村二组 25 号',
+    coordinates: [30.7369 + 0.0015, 104.0350 + 0.0008]
   },
   {
-    id: 'H006',
-    ownerName: '陈杰',
-    population: 2,
-    annualIncome: 480000,
-    address: '和平大道 100 号 4-101',
-    coordinates: [30.5726 + 0.003, 104.0666 + 0.003]
-  },
-  {
-    id: 'H007',
-    ownerName: '杨丽',
-    population: 4,
-    annualIncome: 380000,
-    address: '和平大道 102 号 4-102',
-    coordinates: [30.5726 + 0.003, 104.0666 + 0.005]
-  },
-  {
-    id: 'H008',
-    ownerName: '吴刚',
+    id: 'AL005',
+    ownerName: '陈志强',
     population: 3,
-    annualIncome: 330000,
-    address: '和平大道 104 号 5-101',
-    coordinates: [30.5726 + 0.005, 104.0666 + 0.003]
+    annualIncome: 260000,
+    address: '安龙村三组 30 号',
+    coordinates: [30.7369 + 0.0008, 104.0350 + 0.0010]
   },
   {
-    id: 'H009',
-    ownerName: '徐婷',
+    id: 'AL006',
+    ownerName: '赵小梅',
+    population: 4,
+    annualIncome: 480000,
+    address: '安龙村三组 33 号',
+    coordinates: [30.7369 + 0.0008, 104.0350 + 0.0013]
+  },
+  {
+    id: 'AL007',
+    ownerName: '杨建军',
     population: 6,
-    annualIncome: 240000,
-    address: '光明巷 20 号 6-101',
-    coordinates: [30.5726 + 0.005, 104.0666 + 0.007]
+    annualIncome: 380000,
+    address: '安龙村四组 40 号',
+    coordinates: [30.7369 + 0.002, 104.0350 + 0.0005]
   },
   {
-    id: 'H010',
-    ownerName: '孙磊',
+    id: 'AL008',
+    ownerName: '吴晓燕',
     population: 2,
-    annualIncome: 520000,
-    address: '光明巷 22 号 6-102',
-    coordinates: [30.5726 + 0.007, 104.0666 + 0.005]
+    annualIncome: 330000,
+    address: '安龙村四组 43 号',
+    coordinates: [30.7369 + 0.002, 104.0350 + 0.0008]
   },
   {
-    id: 'H011',
-    ownerName: '周芳',
+    id: 'AL009',
+    ownerName: '徐建明',
+    population: 5,
+    annualIncome: 240000,
+    address: '安龙村五组 50 号',
+    coordinates: [30.7369 + 0.0025, 104.0350 + 0.0010]
+  },
+  {
+    id: 'AL010',
+    ownerName: '孙丽萍',
+    population: 3,
+    annualIncome: 520000,
+    address: '安龙村五组 53 号',
+    coordinates: [30.7369 + 0.0025, 104.0350 + 0.0013]
+  },
+  {
+    id: 'AL011',
+    ownerName: '周大华',
     population: 4,
     annualIncome: 290000,
-    address: '建设路 50 号 7-101',
-    coordinates: [30.5730 + 0.003, 104.0670 + 0.003]
+    address: '安龙村六组 60 号',
+    coordinates: [30.7369 + 0.001, 104.0350 + 0.0015]
   },
   {
-    id: 'H012',
-    ownerName: '郑浩',
-    population: 3,
+    id: 'AL012',
+    ownerName: '郑文峰',
+    population: 2,
     annualIncome: 410000,
-    address: '建设路 52 号 7-102',
-    coordinates: [30.5730 + 0.003, 104.0670 + 0.005]
+    address: '安龙村六组 63 号',
+    coordinates: [30.7369 + 0.0015, 104.0350 + 0.0018]
   },
   {
-    id: 'H013',
-    ownerName: '胡雪',
+    id: 'AL013',
+    ownerName: '胡静雅',
     population: 5,
     annualIncome: 320000,
-    address: '建设路 54 号 8-101',
-    coordinates: [30.5730 + 0.005, 104.0670 + 0.003]
+    address: '安龙村七组 70 号',
+    coordinates: [30.7369 + 0.002, 104.0350 + 0.0020]
   },
   {
-    id: 'H014',
-    ownerName: '郭明',
-    population: 2,
+    id: 'AL014',
+    ownerName: '郭向阳',
+    population: 3,
     annualIncome: 450000,
-    address: '创新街 88 号 9-101',
-    coordinates: [30.5724 + 0.003, 104.0664 + 0.003]
+    address: '安龙村八组 78 号',
+    coordinates: [30.7369 + 0.003, 104.0350 + 0.0005]
   },
   {
-    id: 'H015',
-    ownerName: '林涛',
+    id: 'AL015',
+    ownerName: '林红梅',
     population: 4,
     annualIncome: 360000,
-    address: '创新街 90 号 9-102',
-    coordinates: [30.5724 + 0.003, 104.0664 + 0.005]
+    address: '安龙村八组 81 号',
+    coordinates: [30.7369 + 0.003, 104.0350 + 0.0008]
   }
 ];
 
-// Map center coordinates (成都市附近)
-export const mapCenter: [number, number] = [30.5728, 104.0668];
+// Map center coordinates (成都市郫都区团结镇安龙村中心)
+export const mapCenter: [number, number] = [30.7369, 104.0350];

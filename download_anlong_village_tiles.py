@@ -15,7 +15,7 @@ from urllib.error import URLError, HTTPError
 # ===== 配置参数 =====
 TARGET_LAT = 30.7369      # 目标纬度（安龙村中心）
 TARGET_LNG = 104.0350     # 目标经度
-ZOOM_LEVEL = 17           # 缩放级别
+ZOOM_LEVEL = 20           # 缩放级别
 RANGE_SIZE = 3            # 下载范围（中心点上下左右各 3 个瓦片）
 OUTPUT_DIR = "public/tiles"  # 输出目录
 
@@ -63,7 +63,6 @@ def download_tile(zoom: int, x: int, y: int, output_dir: str) -> bool:
         req = Request(url)
         req.add_header('User-Agent', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36')
         req.add_header('Referer', 'https://www.google.com/maps')
-        
         with urlopen(req, timeout=10) as response:
             if response.status == 200:
                 tile_data = response.read()
@@ -141,7 +140,7 @@ def main():
                 print(f"✅ [{ZOOM_LEVEL}] {x}/{y}.png")
             else:
                 failed_count += 1
-                print(f"❌ [{ZOWN_LEVEL}] {x}/{y}.png")
+                print(f"❌ [{ZOOM_LEVEL}] {x}/{y}.png")
             
             # 每下载 10 个瓦片暂停一下，避免请求过快
             if total_tiles % 10 == 0:
