@@ -23,9 +23,9 @@ except ImportError:
 # ===== 配置参数 =====
 TARGET_LAT = 30.7369      # 目标纬度（安龙村中心）
 TARGET_LNG = 104.0350     # 目标经度
-MIN_ZOOM = 17             # 最小缩放级别
+MIN_ZOOM = 16             # 最小缩放级别
 MAX_ZOOM = 20             # 最大缩放级别
-RANGE_SIZE_AT_17 = 3      # Zoom 17 级别的基础范围（上下左右各 3 个瓦片）
+RANGE_SIZE_AT_16 = 6      # Zoom 16 级别的基础范围（上下左右各 6 个瓦片）
 OUTPUT_DIR = "public/tiles"  # 输出目录
 
 # Google Maps Tile Server URL
@@ -42,7 +42,7 @@ def latLngToTile(lat: float, lng: float, zoom: int) -> tuple[int, int]:
     
     return x, y
 
-def calculate_range_for_zoom(zoom: int, base_zoom: int = MIN_ZOOM, base_range: int = RANGE_SIZE_AT_17) -> int:
+def calculate_range_for_zoom(zoom: int, base_zoom: int = MIN_ZOOM, base_range: int = RANGE_SIZE_AT_16) -> int:
     """
     计算指定缩放级别的下载范围
     保持各级别覆盖的地理范围一致（按像素等比缩放）
@@ -94,7 +94,7 @@ def main():
     print(f"📍 目标位置：{TARGET_LAT}°, {TARGET_LNG}° (成都市郫都区团结镇)")
     print(f"🔍 缩放级别范围：Zoom {MIN_ZOOM} ~ {MAX_ZOOM}")
     print(f"📦 输出目录：{OUTPUT_DIR}")
-    print(f"🌐 Zoom 17 基础范围：±{RANGE_SIZE_AT_17} 个瓦片")
+    print(f"🌐 Zoom 16 基础范围：±{RANGE_SIZE_AT_16} 个瓦片")
     print("="*70)
     
     # 显示各级别的范围配置
