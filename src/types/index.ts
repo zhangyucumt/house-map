@@ -14,3 +14,6 @@ export interface TileCoordinates {
   y: number;
   zoom: number;
 }
+
+// 地图边界配置类型
+export type MapBounds = [[number, number], [number, number]]; // [[西南角纬度，西南角经度], [东北角纬度，东北角经度]]

@@ -1,8 +1,8 @@
 """
 安龙村地图瓦片自动下载器
 目标村庄：四川省成都市郫都区团结镇安龙村
-中心坐标：30.7369° N, 104.0350° E
-缩放级别范围：17 ~ 20 (保持各级别地理范围一致)
+地理范围：左上 (34.406499756828424, 117.20428584738826) - 右下 (34.37082787636802, 117.2226585307165)
+缩放级别范围：16 ~ 20
 使用方法：pip install requests tqdm && python download_anlong_village_tiles.py
 """
 
@@ -21,15 +21,36 @@ except ImportError:
     tqdm = None
 
 # ===== 配置参数 =====
-TARGET_LAT = 30.7369      # 目标纬度（安龙村中心）
-TARGET_LNG = 104.0350     # 目标经度
-MIN_ZOOM = 16             # 最小缩放级别
-MAX_ZOOM = 20             # 最大缩放级别
-RANGE_SIZE_AT_16 = 6      # Zoom 16 级别的基础范围（上下左右各 6 个瓦片）
+# 经纬度范围（左上角和右下角）
+TOP_LEFT_LAT = 34.406499756828424    # 左上角纬度
+TOP_LEFT_LNG = 117.20428584738826     # 左上角经度
+BOTTOM_RIGHT_LAT = 34.37082787636802  # 右下角纬度
+BOTTOM_RIGHT_LNG = 117.2226585307165  # 右下角经度
+MIN_ZOOM = 14             # 最小缩放级别
+MAX_ZOOM = 19             # 最大缩放级别
 OUTPUT_DIR = "public/tiles"  # 输出目录
 
 # Google Maps Tile Server URL
 TILE_URL_TEMPLATE = "https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}"
+
+def get_tile_range_for_bbox(zoom: int, 
+                           lat_min: float, lng_min: float,
+                           lat_max: float, lng_max: float) -> tuple[int, int, int, int]:
+    """根据经纬度边界框计算瓦片范围
+    
+    Args:
+        zoom: 缩放级别
+        lat_min: 最小纬度（南界）
+        lng_min: 最小经度（西界）
+        lat_max: 最大纬度（北界）
+        lng_max: 最大经度（东界）
+    
+    Returns:
+        (x_min, y_min, x_max, y_max) 瓦片坐标范围
+    """
+    x_min, y_min = latLngToTile(lat_max, lng_min, zoom)   # 左上角
+    x_max, y_max = latLngToTile(lat_min, lng_max, zoom)   # 右下角
+    return x_min, y_min, x_max, y_max
 
 def latLngToTile(lat: float, lng: float, zoom: int) -> tuple[int, int]:
     """将经纬度转换为瓦片坐标"""
@@ -41,21 +62,6 @@ def latLngToTile(lat: float, lng: float, zoom: int) -> tuple[int, int]:
     y = int((1 - math.log(math.tan(lat_rad) + 1 / math.cos(lat_rad)) / math.pi) / 2 * n)
     
     return x, y
-
-def calculate_range_for_zoom(zoom: int, base_zoom: int = MIN_ZOOM, base_range: int = RANGE_SIZE_AT_16) -> int:
-    """
-    计算指定缩放级别的下载范围
-    保持各级别覆盖的地理范围一致（按像素等比缩放）
-    
-    为了保持相同的地理覆盖范围，Zoom 级别越高，瓦片密度越大，需要的范围也越大。
-    每提高一级 zoom，范围扩大 2 倍。
-    """
-    if zoom < base_zoom:
-        # 比基准级别更低，范围要缩小
-        return base_range // (2 ** (base_zoom - zoom))
-    else:
-        # 比基准级别更高，范围要扩大
-        return base_range * (2 ** (zoom - base_zoom))
 
 def download_tile(zoom: int, x: int, y: int, output_dir: str) -> bool:
     """从 Google Maps 下载单个瓦片"""
@@ -91,20 +97,12 @@ def main():
     print("="*70)
     print("🏘️  安龙村地图瓦片自动下载器")
     print("="*70)
-    print(f"📍 目标位置：{TARGET_LAT}°, {TARGET_LNG}° (成都市郫都区团结镇)")
+    print(f"📍 地理范围：")
+    print(f"   左上角：{TOP_LEFT_LAT}, {TOP_LEFT_LNG}")
+    print(f"   右下角：{BOTTOM_RIGHT_LAT}, {BOTTOM_RIGHT_LNG}")
     print(f"🔍 缩放级别范围：Zoom {MIN_ZOOM} ~ {MAX_ZOOM}")
     print(f"📦 输出目录：{OUTPUT_DIR}")
-    print(f"🌐 Zoom 16 基础范围：±{RANGE_SIZE_AT_16} 个瓦片")
     print("="*70)
-    
-    # 显示各级别的范围配置
-    print("\n📋 各级别范围配置:")
-    for z in range(MIN_ZOOM, MAX_ZOOM + 1):
-        range_size = calculate_range_for_zoom(z)
-        scale = "原尺寸" if z == MIN_ZOOM else f"({range_size}) → 放大 {2**(z-MIN_ZOOM)}x"
-        print(f"   Zoom {z}: ±{range_size} 瓦片 [{scale}]")
-    
-    print()
     
     total_downloaded = {z: 0 for z in range(MIN_ZOOM, MAX_ZOOM + 1)}
     total_failed = {z: 0 for z in range(MIN_ZOOM, MAX_ZOOM + 1)}
@@ -115,13 +113,16 @@ def main():
         print(f"⬇️  正在下载 Zoom {zoom}...")
         print('-'*70)
         
-        # 计算该级别的下载范围
-        range_size = calculate_range_for_zoom(zoom)
+        # 根据经纬度边界框计算瓦片范围
+        x_min, y_min, x_max, y_max = get_tile_range_for_bbox(
+            zoom, 
+            BOTTOM_RIGHT_LAT, TOP_LEFT_LNG,
+            TOP_LEFT_LAT, BOTTOM_RIGHT_LNG
+        )
         
-        # 计算中心瓦片坐标
-        center_x, center_y = latLngToTile(TARGET_LAT, TARGET_LNG, zoom)
-        print(f"🎯 中心瓦片坐标：X={center_x}, Y={center_y}")
-        print(f"📏 下载范围：±{range_size} (共 {(2*range_size+1)**2} 个瓦片)")
+        print(f"🎯 瓦片坐标范围：X[{x_min}~{x_max}], Y[{y_min}~{y_max}]")
+        total_tiles = (x_max - x_min + 1) * (y_max - y_min + 1)
+        print(f"📊 预计下载瓦片数：{total_tiles}")
         print()
         
         # 检查该级目录下是否有已有文件
@@ -135,11 +136,8 @@ def main():
         tiles_to_download = []
         max_xyz = 2 ** zoom - 1
         
-        for x_offset in range(-range_size, range_size + 1):
-            for y_offset in range(-range_size, range_size + 1):
-                x = center_x + x_offset
-                y = center_y + y_offset
-                
+        for x in range(x_min, x_max + 1):
+            for y in range(y_min, y_max + 1):
                 # 边界检查
                 if x < 0 or y < 0 or x > max_xyz or y > max_xyz:
                     continue

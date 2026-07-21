@@ -1,6 +1,6 @@
-import React, { useEffect } from 'react';
-import { MapContainer, Marker, Popup as LeafletPopup, useMap } from 'react-leaflet';
-import { HouseInfo, mapCenter } from '../data/mockData';
+import React, { useEffect, useState } from 'react';
+import { MapContainer, Marker, Popup as LeafletPopup, useMap, useMapEvents } from 'react-leaflet';
+import { HouseInfo, mapCenter, MAP_BOUNDS } from '../data/mockData';
 import { createHouseIcon } from '../layers/OfflineTileLayer';
 import './MapView.css';
 
@@ -65,7 +65,7 @@ const HouseMarker: React.FC<HouseMarkerProps> = ({ house }) => {
 };
 
 /**
- * 自定 Canvas 瓦片图层组件 - 生成灰色风格的模拟地图
+ * 自定义 Canvas 瓦片图层组件 - 生成灰色风格的模拟地图
  */
 const CanvasTileLayer: React.FC = () => {
   const map = useMap();
@@ -79,8 +79,8 @@ const CanvasTileLayer: React.FC = () => {
       // 假设您已经将瓦片放在 public/tiles/{z}/{x}/{y}.png
       tileLayer = L.tileLayer(`${TILES_ROOT_PATH}/{z}/{x}/{y}.png`, {
         tileSize: 256,
-        minZoom: 10,
-        maxZoom: 20,
+        minZoom: 14,
+        maxZoom: 19,
         attribution: '&copy; 房屋与人口信息可视化地图',
         noWrap: true,
         detectRetina: false,
@@ -89,8 +89,8 @@ const CanvasTileLayer: React.FC = () => {
       // ===== 方案 B：使用 Canvas 程序化生成的模拟地图（当前默认）=====
       tileLayer = L.tileLayer('', {
         tileSize: 256,
-        minZoom: 10,
-        maxZoom: 20,
+        minZoom: 14,
+        maxZoom: 19,
         attribution: '&copy; 房屋与人口信息可视化地图',
         noWrap: true,
         detectRetina: false,
@@ -187,9 +187,79 @@ const CanvasTileLayer: React.FC = () => {
 };
 
 /**
+ * 地图边界约束组件 - 确保地图不会拖出指定范围
+ */
+const MapBoundaryConstrain: React.FC<{ bounds: [[number, number], [number, number]] }> = ({ bounds }) => {
+  const map = useMap();
+  const isMovingRef = React.useRef(false);
+  
+  useEffect(() => {
+    // 设置最大边界，防止地图拖出去
+    const latLngBounds = L.latLngBounds(bounds[0], bounds[1]);
+    map.setMaxBounds(latLngBounds);
+    
+    // 在地图初始化后立即检查位置
+    map.invalidateSize();
+    
+    // 监听拖拽事件，强制将超出边界的地图拉回来
+    const handleDrag = () => {
+      // 防止递归调用
+      if (isMovingRef.current) return;
+      
+      const currentBounds = map.getBounds();
+      
+      // 检查是否超出了边界
+      if (
+        currentBounds.getSouth() < latLngBounds.getSouth() ||
+        currentBounds.getNorth() > latLngBounds.getNorth() ||
+        currentBounds.getWest() < latLngBounds.getWest() ||
+        currentBounds.getEast() > latLngBounds.getEast()
+      ) {
+        isMovingRef.current = true;
+        
+        const center = map.getCenter();
+        const newCenter = L.latLng(
+          Math.max(latLngBounds.getSouth(), Math.min(center.lat, latLngBounds.getNorth())),
+          Math.max(latLngBounds.getWest(), Math.min(center.lng, latLngBounds.getEast()))
+        );
+        
+        // 平滑移动回有效区域
+        const panPromise = map.panTo(newCenter, { animate: true, duration: 0.2 });
+        
+        // 使用 setTimeout 延迟解锁，避免递归调用
+        setTimeout(() => {
+          isMovingRef.current = false;
+        }, 250);
+        
+        return panPromise;
+      }
+    };
+    
+    // 使用多个事件来确保万无一失
+    map.on('drag', handleDrag);
+    map.on('move', handleDrag);
+    
+    return () => {
+      map.off('drag', handleDrag);
+      map.off('move', handleDrag);
+    };
+  }, [map, bounds]);
+  
+  return null;
+};
+
+/**
  * 主地图视图组件
+ * @param houses - 房屋数据列表
  */
 export const MapView: React.FC<{ houses: HouseInfo[] }> = ({ houses }) => {
+  // 从接口获取地图边界配置（这里用 mock 值）
+  // TODO: 替换为实际接口调用
+  // const [mapBounds, setMapBounds] = useState<[[number, number], [number, number]]>(MAP_BOUNDS);
+  
+  // 模拟接口返回值，使用新坐标范围
+  const [mapBounds] = useState<[[number, number], [number, number]]>(MAP_BOUNDS);
+  
   // Leaflet 样式注入
   useEffect(() => {
     const styleId = 'leaflet-fix-style';
@@ -205,13 +275,24 @@ export const MapView: React.FC<{ houses: HouseInfo[] }> = ({ houses }) => {
     <div className="map-wrapper">
       <MapContainer
         center={mapCenter}
-        zoom={17}
-        minZoom={10}
-        maxZoom={20}
+        zoom={16}  // 默认 Zoom 16
+        minZoom={14}
+        maxZoom={19}
+        maxBounds={mapBounds}  // 使用接口配置的边界
+        maxBoundsViscosity={1.0}  // 设置为 1.0 表示完全不能拖出边界（最严格）
+        boundsOptions={{ 
+          pinchToZoom: false, 
+          constrainZoom: true,
+          minRange: 0,
+          maxRange: Infinity
+        }}
         className="map-container"
         scrollWheelZoom={true}
         zoomControl={false}
       >
+        {/* 边界约束组件 - 双重保险，防止拖出范围 */}
+        <MapBoundaryConstrain bounds={mapBounds} />
+        
         <CanvasTileLayer />
         
         {houses.map(house => (
