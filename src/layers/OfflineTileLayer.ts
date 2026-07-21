@@ -1,5 +1,4 @@
 import { TileLayer, DivIcon } from 'leaflet';
-import type { TileCoordinates } from '../types';
 
 // 简化的 L.tileLayer 类型声明
 declare module 'leaflet' {
@@ -41,31 +40,25 @@ export class OfflineTileLayer extends TileLayer {
   }
 
   // 绘制单个瓦片
-  protected createTile(
-    coords: TileCoordinates,
-    done: (error?: boolean) => void
-  ): HTMLCanvasElement {
+  protected createTile(coords: any, done?: (error?: Error) => void): HTMLCanvasElement {
     const tile = document.createElement('canvas');
     tile.width = 256;
     tile.height = 256;
     const ctx = tile.getContext('2d')!;
 
-    // 生成瓦片唯一标识符
-    const tileKey = `${coords.x}-${coords.y}`;
-    
     // 计算世界坐标范围（每个瓦片 256px）
     const worldX1 = coords.x * 256;
     const worldY1 = coords.y * 256;
-    const worldX2 = worldX1 + 256;
-    const worldY2 = worldY1 + 256;
+    
+    // 生成瓦片唯一标识符
+    const worldX2 = coords.x * 256 + 256;
+    const worldY2 = coords.y * 256 + 256;
 
     // 1. 绘制背景
     ctx.fillStyle = '#f8f9fa'; // 浅色背景
     
     // 2. 根据世界坐标生成区块样式（确保跨瓦片一致性）
     const blockWidth = 320; // 大区块宽度
-    const blockCols = Math.ceil(worldX2 / blockWidth);
-    const blockRows = Math.ceil(worldY2 / blockWidth);
     const startCol = Math.floor(worldX1 / blockWidth);
     const startRow = Math.floor(worldY1 / blockWidth);
 
@@ -260,7 +253,7 @@ export class OfflineTileLayer extends TileLayer {
       ctx.restore();
     }
 
-    done();
+    done?.();
     return tile;
   }
 }

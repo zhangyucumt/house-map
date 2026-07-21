@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { MapContainer, Marker, Popup as LeafletPopup, useMap, useMapEvents } from 'react-leaflet';
+import { MapContainer, Marker, Popup as LeafletPopup, useMap } from 'react-leaflet';
 import { HouseInfo, mapCenter, MAP_BOUNDS } from '../data/mockData';
+import L from 'leaflet';
 import { createHouseIcon } from '../layers/OfflineTileLayer';
 import './MapView.css';
 
@@ -101,10 +102,7 @@ const CanvasTileLayer: React.FC = () => {
         const tile = document.createElement('canvas');
         tile.width = 256;
         tile.height = 256;
-        const ctx = tile.getContext('2d')!;
-
-        const worldX1 = coords.x * 256;
-        const worldY1 = coords.y * 256;
+        const ctx = tile.getContext('2d')!
 
         // 1. 背景色 - 浅灰色
         ctx.fillStyle = '#f8f9fa';
@@ -281,10 +279,7 @@ export const MapView: React.FC<{ houses: HouseInfo[] }> = ({ houses }) => {
         maxBounds={mapBounds}  // 使用接口配置的边界
         maxBoundsViscosity={1.0}  // 设置为 1.0 表示完全不能拖出边界（最严格）
         boundsOptions={{ 
-          pinchToZoom: false, 
-          constrainZoom: true,
-          minRange: 0,
-          maxRange: Infinity
+          // 使用默认的 bounds 约束
         }}
         className="map-container"
         scrollWheelZoom={true}

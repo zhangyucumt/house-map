@@ -1,5 +1,8 @@
 import { HouseInfo } from '../types';
 
+// 重新导出 HouseInfo 类型供其他模块使用
+export type { HouseInfo };
+
 // 地图边界配置（根据瓦片下载脚本中的范围）
 export const MAP_BOUNDS: [[number, number], [number, number]] = [
   [34.37082787636802, 117.20428584738826], // SW: 西南角

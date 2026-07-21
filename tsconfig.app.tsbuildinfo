@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/vite-env.d.ts","./src/components/mapview.tsx","./src/data/mockdata.ts","./src/layers/offlinetilelayer.ts","./src/types/index.ts"],"version":"5.9.3"}
